@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Eye Animation Studio Pro — Next-Gen Interactive Eyes</title>
+    <meta name="description" content="Next-Gen Interactive CSS & JavaScript Eye Animation with smooth physics, 3D head parallax, micro-saccades, blinking, and multi-character modes.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-warm" data-mode="duo">
+
+    <!-- Ambient Lighting / Glow Background -->
+    <div class="ambient-glow" id="ambientGlow"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+
+    <!-- Top Floating Header -->
+    <header class="top-nav">
+        <div class="brand-badge">
+            <span class="pulse-dot"></span>
+            <span class="brand-title">EYE ANIMATION <span class="badge-pro">PRO STUDIO</span></span>
+        </div>
+        <div class="status-chip" id="trackingStatus">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span id="statusText">Tracking Mouse</span>
+        </div>
+        <div class="quick-toggles">
+            <button class="icon-btn" id="audioToggle" title="Toggle Sound Synthesizer" aria-label="Toggle Sound">
+                <svg class="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+                <svg class="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+            </button>
+            <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </button>
+            <button class="icon-btn" id="fullscreenToggle" title="Toggle Fullscreen" aria-label="Fullscreen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Visual Stage (3D Perspective Viewport) -->
+    <main class="stage-viewport" id="stageViewport">
+
+        <!-- ================= MODE 1: THE DUO (ORIGINAL ELEVATED) ================= -->
+        <div class="characters-container mode-view" id="modeDuo">
+            
+            <!-- Character: Kai (Male Character) -->
+            <div class="character-card" id="charKai">
+                <div class="character-shadow"></div>
+                <div class="head-rig" id="headKai">
+                    <!-- Back Hair Layer -->
+                    <div class="hair-back kai-hair-back"></div>
+                    
+                    <!-- Ears -->
+                    <div class="ear ear-left kai-ear-left"></div>
+                    <div class="ear ear-right kai-ear-right"></div>
+                    
+                    <!-- Head Base Skin -->
+                    <div class="head-face kai-face">
+                        <!-- Hair Highlights / Texture -->
+                        <div class="hair-front kai-hair-front">
+                            <div class="hair-strand strand-1"></div>
+                            <div class="hair-strand strand-2"></div>
+                            <div class="hair-strand strand-3"></div>
+                        </div>
+
+                        <!-- Eyebrows -->
+                        <div class="eyebrows-group">
+                            <div class="eyebrow eyebrow-left" id="kaiBrowL"></div>
+                            <div class="eyebrow eyebrow-right" id="kaiBrowR"></div>
+                        </div>
+
+                        <!-- Eyes Group -->
+                        <div class="eyes-cluster">
+                            <!-- Left Eye -->
+                            <div class="eye-socket" id="kaiEyeL" data-character="kai" data-side="left">
+                                <div class="sclera">
+                                    <div class="sclera-depth-shadow"></div>
+                                    <div class="iris-assembly">
+                                        <div class="iris" style="--iris-base: #6366f1; --iris-accent: #a855f7;">
+                                            <div class="iris-pattern"></div>
+                                            <div class="iris-inner-ring"></div>
+                                            <div class="pupil"></div>
+                                            <div class="glint glint-primary"></div>
+                                            <div class="glint glint-secondary"></div>
+                                        </div>
+                                    </div>
+                                    <div class="eyelid eyelid-top"></div>
+                                    <div class="eyelid eyelid-bottom"></div>
+                                </div>
+                            </div>
+
+                            <!-- Right Eye -->
+                            <div class="eye-socket" id="kaiEyeR" data-character="kai" data-side="right">
+                                <div class="sclera">
+                                    <div class="sclera-depth-shadow"></div>
+                                    <div class="iris-assembly">
+                                        <div class="iris" style="--iris-base: #6366f1; --iris-accent: #a855f7;">
+                                            <div class="iris-pattern"></div>
+                                            <div class="iris-inner-ring"></div>
+                                            <div class="pupil"></div>
+                                            <div class="glint glint-primary"></div>
+                                            <div class="glint glint-secondary"></div>
+                                        </div>
+                                    </div>
+                                    <div class="eyelid eyelid-top"></div>
+                                    <div class="eyelid eyelid-bottom"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Blush / Cheek Glow -->
+                        <div class="cheeks">
+                            <div class="blush blush-left"></div>
+                            <div class="blush blush-right"></div>
+                        </div>
+
+                        <!-- Nose -->
+                        <div class="nose kai-nose">
+                            <div class="nose-bridge"></div>
+                            <div class="nose-tip"></div>
+                        </div>
+
+                        <!-- Mouth -->
+                        <div class="mouth kai-mouth" id="kaiMouth">
+                            <div class="mouth-inner">
+                                <div class="mouth-teeth"></div>
+                                <div class="mouth-tongue"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="character-label">
+                    <span class="label-name">KAI</span>
+                    <span class="label-sub">Dynamic Violet Iris</span>
+                </div>
+            </div>
+
+            <!-- Character: Maya (Female Character) -->
+            <div class="character-card" id="charMaya">
+                <div class="character-shadow"></div>
+                <div class="head-rig" id="headMaya">
+                    <!-- Big Voluminous Back Hair -->
+                    <div class="hair-back maya-hair-back">
+                        <div class="hair-wave wave-1"></div>
+                        <div class="hair-wave wave-2"></div>
+                    </div>
+                    
+                    <!-- Ears with cute earrings -->
+                    <div class="ear ear-left maya-ear-left">
+                        <div class="earring"></div>
+                    </div>
+                    <div class="ear ear-right maya-ear-right">
+                        <div class="earring"></div>
+                    </div>
+                    
+                    <!-- Head Base Skin -->
+                    <div class="head-face maya-face">
+                        <!-- Front Bangs Hair -->
+                        <div class="hair-front maya-hair-front">
+                            <div class="bangs-curl curl-l"></div>
+                            <div class="bangs-curl curl-r"></div>
+                        </div>
+
+                        <!-- Eyebrows -->
+                        <div class="eyebrows-group">
+                            <div class="eyebrow eyebrow-left arched" id="mayaBrowL"></div>
+                            <div class="eyebrow eyebrow-right arched" id="mayaBrowR"></div>
+                        </div>
+
+                        <!-- Eyes Group -->
+                        <div class="eyes-cluster">
+                            <!-- Left Eye -->
+                            <div class="eye-socket female-socket" id="mayaEyeL" data-character="maya" data-side="left">
+                                <div class="eyelash-top-curve"></div>
+                                <div class="sclera">
+                                    <div class="sclera-depth-shadow"></div>
+                                    <div class="iris-assembly">
+                                        <div class="iris female-iris" style="--iris-base: #ec4899; --iris-accent: #f43f5e;">
+                                            <div class="iris-pattern"></div>
+                                            <div class="iris-inner-ring"></div>
+                                            <div class="pupil"></div>
+                                            <div class="glint glint-primary"></div>
+                                            <div class="glint glint-secondary"></div>
+                                            <div class="glint glint-sparkle"></div>
+                                        </div>
+                                    </div>
+                                    <div class="eyelid eyelid-top"></div>
+                                    <div class="eyelid eyelid-bottom"></div>
+                                </div>
+                                <div class="eyelash-corner"></div>
+                            </div>
+
+                            <!-- Right Eye -->
+                            <div class="eye-socket female-socket" id="mayaEyeR" data-character="maya" data-side="right">
+                                <div class="eyelash-top-curve"></div>
+                                <div class="sclera">
+                                    <div class="sclera-depth-shadow"></div>
+                                    <div class="iris-assembly">
+                                        <div class="iris female-iris" style="--iris-base: #ec4899; --iris-accent: #f43f5e;">
+                                            <div class="iris-pattern"></div>
+                                            <div class="iris-inner-ring"></div>
+                                            <div class="pupil"></div>
+                                            <div class="glint glint-primary"></div>
+                                            <div class="glint glint-secondary"></div>
+                                            <div class="glint glint-sparkle"></div>
+                                        </div>
+                                    </div>
+                                    <div class="eyelid eyelid-top"></div>
+                                    <div class="eyelid eyelid-bottom"></div>
+                                </div>
+                                <div class="eyelash-corner"></div>
+                            </div>
+                        </div>
+
+                        <!-- Soft Pink Cheeks -->
+                        <div class="cheeks">
+                            <div class="blush blush-left maya-blush"></div>
+                            <div class="blush blush-right maya-blush"></div>
+                        </div>
+
+                        <!-- Stylized Cute Nose -->
+                        <div class="nose maya-nose">
+                            <div class="nose-bridge"></div>
+                            <div class="nose-tip"></div>
+                        </div>
+
+                        <!-- Glossy Gradient Lips -->
+                        <div class="mouth maya-mouth" id="mayaMouth">
+                            <div class="lip-highlight"></div>
+                            <div class="mouth-inner">
+                                <div class="mouth-teeth"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="character-label">
+                    <span class="label-name">MAYA</span>
+                    <span class="label-sub">Luminous Rose Iris</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= MODE 2: CYBERPUNK MECHA OCULUS ================= -->
+        <div class="cyber-container mode-view" id="modeCyber" style="display:none;">
+            <div class="cyber-rig" id="cyberRig">
+                <div class="cyber-chassis">
+                    <div class="chassis-grid"></div>
+                    <div class="cyber-hud-top">
+                        <span class="hud-tag">UNIT-09 // TARGET_LOCK_ON</span>
+                        <span class="hud-coords" id="hudCoords">X: 000 | Y: 000</span>
+                    </div>
+
+                    <div class="cyber-eyes-mount">
+                        <!-- Left Cyber Eye -->
+                        <div class="cyber-eye-frame" id="cyberEyeL" data-character="cyber" data-side="left">
+                            <div class="hud-ring ring-outer"></div>
+                            <div class="hud-ring ring-middle"></div>
+                            <div class="hud-reticle"></div>
+                            <div class="cyber-lens">
+                                <div class="iris-assembly">
+                                    <div class="cyber-iris">
+                                        <div class="aperture-blades"></div>
+                                        <div class="cyber-core"></div>
+                                        <div class="pupil cyber-pupil"></div>
+                                        <div class="lens-flare"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="hud-bracket bracket-tl"></div>
+                            <div class="hud-bracket bracket-br"></div>
+                        </div>
+
+                        <div class="cyber-center-sensor">
+                            <div class="laser-scanner" id="laserScanner"></div>
+                            <div class="sensor-readout">SYS OK</div>
+                        </div>
+
+                        <!-- Right Cyber Eye -->
+                        <div class="cyber-eye-frame" id="cyberEyeR" data-character="cyber" data-side="right">
+                            <div class="hud-ring ring-outer"></div>
+                            <div class="hud-ring ring-middle"></div>
+                            <div class="hud-reticle"></div>
+                            <div class="cyber-lens">
+                                <div class="iris-assembly">
+                                    <div class="cyber-iris">
+                                        <div class="aperture-blades"></div>
+                                        <div class="cyber-core"></div>
+                                        <div class="pupil cyber-pupil"></div>
+                                        <div class="lens-flare"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="hud-bracket bracket-tl"></div>
+                            <div class="hud-bracket bracket-br"></div>
+                        </div>
+                    </div>
+
+                    <div class="cyber-hud-bottom">
+                        <div class="bar-meter">
+                            <div class="meter-fill" id="meterFill"></div>
+                        </div>
+                        <span class="hud-status">OPTICAL SENSORS SYNCHRONIZED</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODE 3: MYSTIC FELINE ================= -->
+        <div class="feline-container mode-view" id="modeFeline" style="display:none;">
+            <div class="feline-rig" id="felineRig">
+                <!-- Cat Ears -->
+                <div class="cat-ear ear-left" id="catEarL">
+                    <div class="ear-inner"></div>
+                </div>
+                <div class="cat-ear ear-right" id="catEarR">
+                    <div class="ear-inner"></div>
+                </div>
+
+                <div class="cat-face">
+                    <div class="eyes-cluster">
+                        <div class="eye-socket cat-socket" id="catEyeL" data-character="cat" data-side="left">
+                            <div class="sclera">
+                                <div class="iris-assembly">
+                                    <div class="iris cat-iris">
+                                        <div class="cat-iris-glow"></div>
+                                        <div class="pupil slit-pupil"></div>
+                                        <div class="glint glint-primary"></div>
+                                        <div class="glint glint-secondary"></div>
+                                    </div>
+                                </div>
+                                <div class="eyelid eyelid-top"></div>
+                                <div class="eyelid eyelid-bottom"></div>
+                            </div>
+                        </div>
+
+                        <div class="eye-socket cat-socket" id="catEyeR" data-character="cat" data-side="right">
+                            <div class="sclera">
+                                <div class="iris-assembly">
+                                    <div class="iris cat-iris">
+                                        <div class="cat-iris-glow"></div>
+                                        <div class="pupil slit-pupil"></div>
+                                        <div class="glint glint-primary"></div>
+                                        <div class="glint glint-secondary"></div>
+                                    </div>
+                                </div>
+                                <div class="eyelid eyelid-top"></div>
+                                <div class="eyelid eyelid-bottom"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cat-nose"></div>
+                    <div class="cat-whiskers">
+                        <div class="whisker-group left">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="whisker-group right">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <div class="cat-mouth"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODE 4: MINIMALIST MODERN ================= -->
+        <div class="minimal-container mode-view" id="modeMinimal" style="display:none;">
+            <div class="minimal-rig" id="minimalRig">
+                <div class="minimal-orb" id="minEyeL" data-character="minimal" data-side="left">
+                    <div class="sclera">
+                        <div class="iris-assembly">
+                            <div class="iris minimal-iris">
+                                <div class="pupil"></div>
+                                <div class="glint glint-primary"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="minimal-bridge"></div>
+                <div class="minimal-orb" id="minEyeR" data-character="minimal" data-side="right">
+                    <div class="sclera">
+                        <div class="iris-assembly">
+                            <div class="iris minimal-iris">
+                                <div class="pupil"></div>
+                                <div class="glint glint-primary"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Studio Dock (Controls & Customizer) -->
+    <footer class="studio-dock">
+        <div class="dock-inner glass-panel">
+            
+            <!-- Character Mode Selector -->
+            <div class="dock-section mode-selector">
+                <button class="mode-chip active" data-target="duo">
+                    <span class="mode-icon">👥</span>
+                    <span class="mode-name">Duo Pro</span>
+                </button>
+                <button class="mode-chip" data-target="cyber">
+                    <span class="mode-icon">⚡</span>
+                    <span class="mode-name">Cyber Mecha</span>
+                </button>
+                <button class="mode-chip" data-target="feline">
+                    <span class="mode-icon">🐱</span>
+                    <span class="mode-name">Mystic Cat</span>
+                </button>
+                <button class="mode-chip" data-target="minimal">
+                    <span class="mode-icon">⚪</span>
+                    <span class="mode-name">Minimalist</span>
+                </button>
+            </div>
+
+            <div class="dock-divider"></div>
+
+            <!-- Action Triggers -->
+            <div class="dock-section action-triggers">
+                <button class="action-btn" id="btnBlink" title="Trigger Blink">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span>Blink</span>
+                </button>
+
+                <button class="action-btn" id="btnWink" title="Wink Eye">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                    </svg>
+                    <span>Wink</span>
+                </button>
+
+                <button class="action-btn" id="btnLookEachOther" title="Look at each other!">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                    </svg>
+                    <span>Look Together</span>
+                </button>
+
+                <button class="action-btn" id="btnSurprise" title="Surprised Expression">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>Surprise!</span>
+                </button>
+            </div>
+
+            <div class="dock-divider"></div>
+
+            <!-- Customizer / Settings Trigger Button -->
+            <button class="action-btn settings-btn" id="btnToggleSettings">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>Studio Controls</span>
+            </button>
+
+        </div>
+    </footer>
+
+    <!-- Slide-Up / Floating Studio Controls Drawer -->
+    <aside class="settings-drawer" id="settingsDrawer">
+        <div class="drawer-header">
+            <h3>Studio Physics & Visuals</h3>
+            <button class="close-drawer-btn" id="btnCloseDrawer" aria-label="Close Settings">&times;</button>
+        </div>
+
+        <div class="drawer-content">
+            <!-- Color Palettes -->
+            <div class="control-group">
+                <label class="group-label">Iris Color Preset</label>
+                <div class="color-presets">
+                    <button class="color-swatch active" style="--c: #6366f1" data-kai="#6366f1" data-maya="#ec4899" title="Original Violet & Rose"></button>
+                    <button class="color-swatch" style="--c: #06b6d4" data-kai="#06b6d4" data-maya="#3b82f6" title="Cyber Cyan & Ocean"></button>
+                    <button class="color-swatch" style="--c: #10b981" data-kai="#10b981" data-maya="#84cc16" title="Emerald & Lime"></button>
+                    <button class="color-swatch" style="--c: #f59e0b" data-kai="#f59e0b" data-maya="#ef4444" title="Amber & Ruby"></button>
+                    <button class="color-swatch" style="--c: #8b5cf6" data-kai="#8b5cf6" data-maya="#d946ef" title="Amethyst & Magenta"></button>
+                    <button class="color-swatch" style="--c: #64748b" data-kai="#475569" data-maya="#94a3b8" title="Obsidian & Silver"></button>
+                </div>
+            </div>
+
+            <!-- Custom Color Pickers -->
+            <div class="control-row">
+                <div class="control-sub">
+                    <label>Kai's Eye Color</label>
+                    <input type="color" id="kaiColorInput" value="#6366f1">
+                </div>
+                <div class="control-sub">
+                    <label>Maya's Eye Color</label>
+                    <input type="color" id="mayaColorInput" value="#ec4899">
+                </div>
+            </div>
+
+            <!-- Physics Sliders -->
+            <div class="control-group">
+                <div class="slider-header">
+                    <label for="sliderInertia">Tracking Smoothness (Inertia)</label>
+                    <span class="slider-val" id="valInertia">0.12</span>
+                </div>
+                <input type="range" id="sliderInertia" min="0.03" max="0.30" step="0.01" value="0.12">
+            </div>
+
+            <div class="control-group">
+                <div class="slider-header">
+                    <label for="sliderPupilSize">Base Pupil Size</label>
+                    <span class="slider-val" id="valPupilSize">1.0x</span>
+                </div>
+                <input type="range" id="sliderPupilSize" min="0.5" max="1.6" step="0.05" value="1.0">
+            </div>
+
+            <div class="control-group">
+                <div class="slider-header">
+                    <label for="sliderParallax">3D Head Tilt Intensity</label>
+                    <span class="slider-val" id="valParallax">100%</span>
+                </div>
+                <input type="range" id="sliderParallax" min="0" max="150" step="5" value="100">
+            </div>
+
+            <!-- Toggles -->
+            <div class="control-group toggle-group">
+                <div class="toggle-item">
+                    <span>Auto-Roam When Idle</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleAutoRoam" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Micro-Saccades (Organic Jitter)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleSaccades" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Proximity Pupil Dilation</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleDilation" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Sound Effects Synthesizer</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleAudio">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Reset to Defaults Button -->
+            <div class="drawer-footer">
+                <button class="reset-btn" id="btnResetSettings">Reset to Defaults</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+</body>
+</html>
